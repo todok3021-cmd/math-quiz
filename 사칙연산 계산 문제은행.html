@@ -1,0 +1,356 @@
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap');
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  #app {
+    font-family: 'Nunito', sans-serif;
+    min-height: 600px;
+    background: linear-gradient(170deg, #87CEEB 0%, #B0E2FF 40%, #E0F4FF 100%);
+    position: relative;
+    overflow: hidden;
+    border-radius: 16px;
+  }
+  .cloud { position: absolute; background: white; border-radius: 50px; opacity: 0.85; }
+  .cloud::before, .cloud::after { content: ''; position: absolute; background: white; border-radius: 50%; }
+  .c1 { width: 120px; height: 38px; top: 30px; left: -10px; animation: drift 18s linear infinite; }
+  .c1::before { width: 55px; height: 55px; top: -28px; left: 18px; }
+  .c1::after { width: 40px; height: 40px; top: -20px; left: 50px; }
+  .c2 { width: 90px; height: 28px; top: 15px; left: 200px; animation: drift 24s linear infinite 4s; }
+  .c2::before { width: 40px; height: 40px; top: -22px; left: 12px; }
+  .c2::after { width: 30px; height: 30px; top: -15px; left: 38px; }
+  .c3 { width: 100px; height: 32px; top: 50px; right: 50px; animation: drift2 20s linear infinite 2s; }
+  .c3::before { width: 45px; height: 45px; top: -24px; left: 15px; }
+  .c3::after { width: 35px; height: 35px; top: -18px; left: 44px; }
+  .c4 { width: 80px; height: 25px; top: 8px; right: 200px; animation: drift2 28s linear infinite 7s; }
+  .c4::before { width: 36px; height: 36px; top: -20px; left: 10px; }
+  .c4::after { width: 28px; height: 28px; top: -14px; left: 34px; }
+  @keyframes drift { from { transform: translateX(-160px); } to { transform: translateX(750px); } }
+  @keyframes drift2 { from { transform: translateX(200px); } to { transform: translateX(-200px); } }
+
+  .content { position: relative; z-index: 10; padding: 20px 24px 24px; }
+  .top-bar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 8px; }
+  .title-box { background: rgba(255,255,255,0.75); border-radius: 14px; padding: 8px 18px; font-size: 18px; font-weight: 900; color: #1a6fa8; letter-spacing: -0.3px; }
+  .progress-box { background: rgba(255,255,255,0.75); border-radius: 14px; padding: 8px 16px; font-size: 14px; font-weight: 700; color: #2e7ec7; }
+  .home-btn { background: rgba(255,255,255,0.75); border: none; border-radius: 14px; padding: 8px 14px; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 800; color: #1a6fa8; cursor: pointer; transition: all 0.15s; white-space: nowrap; }
+  .home-btn:hover { background: rgba(255,255,255,0.95); }
+
+  .card { background: rgba(255,255,255,0.92); border-radius: 24px; padding: 28px 28px 24px; box-shadow: 0 6px 24px rgba(30,100,170,0.13); }
+  .question-meta { font-size: 13px; font-weight: 700; color: #5ab0e8; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .question-display { font-size: 42px; font-weight: 900; color: #1a4f80; text-align: center; padding: 20px 0 24px; letter-spacing: -1px; }
+  .options-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 22px; }
+
+  .option-btn { background: #f0f8ff; border: 3px solid #b8ddf5; border-radius: 16px; padding: 16px 10px; font-family: 'Nunito', sans-serif; font-size: 26px; font-weight: 800; color: #1a6fa8; cursor: pointer; transition: all 0.15s ease; text-align: center; }
+  .option-btn:hover:not(:disabled) { background: #d4edfa; border-color: #5ab0e8; transform: translateY(-2px); }
+  .option-btn.selected { background: #2e7ec7; border-color: #1a6fa8; color: white; }
+  .option-btn:disabled { cursor: default; }
+
+  .nav-row { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .nav-btn { background: #2e7ec7; border: none; border-radius: 14px; padding: 12px 22px; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 800; color: white; cursor: pointer; transition: all 0.15s; min-width: 90px; }
+  .nav-btn:hover:not(:disabled) { background: #1a6fa8; transform: translateY(-1px); }
+  .nav-btn:disabled { background: #aacde8; cursor: default; }
+  .nav-btn.finish { background: #3dbb6e; }
+  .nav-btn.finish:hover { background: #2a9a55; }
+
+  .progress-dots { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 320px; }
+  .dot { width: 12px; height: 12px; border-radius: 50%; background: #b8ddf5; transition: background 0.2s; }
+  .dot.answered { background: #2e7ec7; }
+  .dot.current { background: #1a4f80; box-shadow: 0 0 0 2px white, 0 0 0 4px #1a4f80; }
+
+  /* Settings */
+  .settings-title { font-size: 28px; font-weight: 900; color: #1a4f80; margin-bottom: 6px; text-align: center; }
+  .settings-sub { font-size: 15px; color: #5ab0e8; font-weight: 600; margin-bottom: 24px; text-align: center; }
+  .settings-group { background: #f0f8ff; border-radius: 16px; padding: 16px 18px; margin-bottom: 14px; }
+  .settings-label { font-size: 14px; font-weight: 800; color: #2e7ec7; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 0.4px; }
+  .toggle-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .toggle-chip { background: white; border: 2px solid #b8ddf5; border-radius: 10px; padding: 8px 14px; font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: #2e7ec7; cursor: pointer; transition: all 0.15s; }
+  .toggle-chip.active { background: #2e7ec7; border-color: #1a6fa8; color: white; }
+  .toggle-chip:hover:not(.active) { background: #d4edfa; }
+  .start-btn { background: #2e7ec7; border: none; border-radius: 16px; padding: 16px 40px; font-family: 'Nunito', sans-serif; font-size: 20px; font-weight: 900; color: white; cursor: pointer; margin-top: 8px; transition: all 0.15s; width: 100%; }
+  .start-btn:hover { background: #1a6fa8; transform: translateY(-2px); }
+
+  /* Result */
+  .result-title { font-size: 26px; font-weight: 900; color: #1a4f80; text-align: center; margin-bottom: 4px; }
+  .score-big { font-size: 52px; font-weight: 900; text-align: center; margin: 8px 0 4px; }
+  .score-sub { text-align: center; font-size: 15px; color: #5ab0e8; font-weight: 700; margin-bottom: 18px; }
+  .result-list { max-height: 280px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; padding-right: 2px; }
+  .result-item { display: flex; align-items: center; gap: 10px; background: #f0f8ff; border-radius: 12px; padding: 10px 14px; font-size: 15px; font-weight: 700; }
+  .result-item .q-text { flex: 1; color: #1a4f80; }
+  .result-item .your-ans { font-size: 14px; }
+  .result-icon { font-size: 20px; }
+  .result-item.ok { border-left: 4px solid #3dbb6e; }
+  .result-item.no { border-left: 4px solid #f06060; }
+  .btn-row { display: flex; gap: 10px; }
+  .action-btn { flex: 1; border: none; border-radius: 14px; padding: 14px; font-family: 'Nunito', sans-serif; font-size: 16px; font-weight: 900; color: white; cursor: pointer; transition: all 0.15s; }
+  .action-btn:hover { transform: translateY(-1px); }
+  .btn-green { background: #3dbb6e; } .btn-green:hover { background: #2a9a55; }
+  .btn-blue { background: #2e7ec7; } .btn-blue:hover { background: #1a6fa8; }
+</style>
+
+<div id="app">
+  <div class="cloud c1"></div>
+  <div class="cloud c2"></div>
+  <div class="cloud c3"></div>
+  <div class="cloud c4"></div>
+  <div class="content" id="main-content"></div>
+</div>
+
+<script>
+const OPS = {
+  '+': { sym: '+', name: '덧셈' },
+  '-': { sym: '-', name: '뺄셈' },
+  '×': { sym: '×', name: '곱셈' },
+  '÷': { sym: '÷', name: '나눗셈' }
+};
+const DIGIT_LABELS = { 1: '한 자리', 2: '두 자리', 3: '세 자리', 4: '네 자리' };
+
+function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+function digitsRange(d) {
+  if (d === 1) return [1, 9];
+  if (d === 2) return [10, 99];
+  if (d === 3) return [100, 999];
+  return [1000, 9999];
+}
+function shuffle(arr) {
+  for (let i = arr.length - 1; i > 0; i--) {
+    const j = randInt(0, i); [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  return arr;
+}
+function makeWrongAnswers(correct, count) {
+  const set = new Set();
+  const range = Math.max(10, Math.floor(correct * 0.4));
+  let tries = 0;
+  while (set.size < count && tries < 200) {
+    tries++;
+    let delta = randInt(1, range);
+    if (Math.random() < 0.5) delta = -delta;
+    const w = correct + delta;
+    if (w > 0 && w !== correct && !set.has(w)) set.add(w);
+  }
+  return [...set];
+}
+function makeQuestion(digits, ops) {
+  const op = ops[randInt(0, ops.length - 1)];
+  const [min, max] = digitsRange(digits);
+  let a, b, answer, attempts = 0;
+  do {
+    attempts++;
+    if (op === '+') { a = randInt(min, max); b = randInt(min, max); answer = a + b; }
+    else if (op === '-') { a = randInt(min, max); b = randInt(1, a); answer = a - b; }
+    else if (op === '×') {
+      const [smin, smax] = digits >= 3 ? [1, 9] : digitsRange(digits);
+      a = randInt(smin, smax); b = randInt(smin, smax); answer = a * b;
+    } else {
+      b = randInt(1, digits <= 2 ? 12 : 9);
+      answer = randInt(1, digits <= 2 ? 50 : 99);
+      a = b * answer;
+    }
+  } while (answer < 0 && attempts < 20);
+  const wrong = makeWrongAnswers(answer, 3);
+  return { expr: `${a} ${OPS[op].sym} ${b}`, answer, choices: shuffle([answer, ...wrong]), op, digits };
+}
+
+let state = {
+  screen: 'settings',
+  settings: { digits: [1], ops: ['+', '-'], count: 10 },
+  questions: [],
+  answers: [],
+  current: 0
+};
+
+function generateQuestions() {
+  const qs = [];
+  for (let i = 0; i < state.settings.count; i++) {
+    const d = state.settings.digits[randInt(0, state.settings.digits.length - 1)];
+    qs.push(makeQuestion(d, state.settings.ops));
+  }
+  return qs;
+}
+
+function render() {
+  const el = document.getElementById('main-content');
+  if (state.screen === 'settings') el.innerHTML = renderSettings();
+  else if (state.screen === 'quiz') el.innerHTML = renderQuiz();
+  else el.innerHTML = renderResult();
+  attachEvents();
+}
+
+function renderSettings() {
+  const s = state.settings;
+  return `
+    <div class="top-bar">
+      <div class="title-box">🌤️ 수학 문제은행</div>
+    </div>
+    <div class="card">
+      <div class="settings-title">문제 설정하기</div>
+      <div class="settings-sub">풀고 싶은 문제를 골라봐요!</div>
+      <div class="settings-group">
+        <div class="settings-label">자릿수 선택</div>
+        <div class="toggle-row">
+          ${[1,2,3,4].map(d => `<button class="toggle-chip ${s.digits.includes(d)?'active':''}" data-dtype="${d}">${DIGIT_LABELS[d]}</button>`).join('')}
+        </div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-label">연산 선택</div>
+        <div class="toggle-row">
+          ${Object.entries(OPS).map(([k,v]) => `<button class="toggle-chip ${s.ops.includes(k)?'active':''}" data-optype="${k}">${v.sym} ${v.name}</button>`).join('')}
+        </div>
+      </div>
+      <div class="settings-group">
+        <div class="settings-label">문제 수</div>
+        <div class="toggle-row">
+          ${[5,10,15,20].map(n => `<button class="toggle-chip ${s.count===n?'active':''}" data-count="${n}">${n}문제</button>`).join('')}
+        </div>
+      </div>
+      <button class="start-btn" id="start-btn">🚀 시작하기!</button>
+    </div>`;
+}
+
+function renderQuiz() {
+  const q = state.questions[state.current];
+  const sel = state.answers[state.current];
+  const total = state.questions.length;
+  const answered = state.answers.filter(a => a !== undefined).length;
+  const isLast = state.current === total - 1;
+  const allAnswered = answered === total;
+
+  return `
+    <div class="top-bar">
+      <div class="title-box">🌤️ 수학 문제은행</div>
+      <div class="progress-box">${answered}/${total} 완료</div>
+      <button class="home-btn" id="home-btn">🏠 처음으로</button>
+    </div>
+    <div class="card">
+      <div class="question-meta">📝 문제 ${state.current + 1} / ${total}</div>
+      <div class="question-display">${q.expr} = ?</div>
+      <div class="options-grid">
+        ${q.choices.map(c => {
+          let cls = 'option-btn';
+          if (c === sel) cls += ' selected';
+          return `<button class="${cls}" data-choice="${c}">${c}</button>`;
+        }).join('')}
+      </div>
+      <div class="nav-row">
+        <button class="nav-btn" id="prev-btn" ${state.current===0?'disabled':''}>◀ 이전</button>
+        <div class="progress-dots">
+          ${state.questions.map((_,i) => {
+            let cls = 'dot';
+            if (i === state.current) cls += ' current';
+            else if (state.answers[i] !== undefined) cls += ' answered';
+            return `<div class="${cls}"></div>`;
+          }).join('')}
+        </div>
+        ${isLast
+          ? `<button class="nav-btn finish" id="finish-btn" ${!allAnswered?'disabled':''}>채점하기 ✓</button>`
+          : `<button class="nav-btn" id="next-btn">다음 ▶</button>`}
+      </div>
+      ${isLast && !allAnswered ? `<p style="text-align:center;margin-top:12px;font-size:13px;color:#5ab0e8;font-weight:700;">모든 문제에 답해야 채점할 수 있어요!</p>` : ''}
+    </div>`;
+}
+
+function renderResult() {
+  const qs = state.questions;
+  const as = state.answers;
+  const correct = qs.filter((q,i) => as[i] === q.answer).length;
+  const total = qs.length;
+  const pct = Math.round(correct / total * 100);
+  const emoji = pct >= 90 ? '🏆' : pct >= 70 ? '😊' : pct >= 50 ? '💪' : '😅';
+  const scoreColor = pct >= 70 ? '#2e7ec7' : '#e85a5a';
+  const msg = pct >= 90 ? '완벽해요!' : pct >= 70 ? '잘했어요!' : pct >= 50 ? '조금 더 힘내요!' : '다시 도전해봐요!';
+
+  return `
+    <div class="top-bar">
+      <div class="title-box">🌤️ 수학 문제은행</div>
+      <button class="home-btn" id="home-btn">🏠 처음으로</button>
+    </div>
+    <div class="card">
+      <div class="result-title">${emoji} 채점 결과</div>
+      <div class="score-big" style="color:${scoreColor}">${correct} / ${total}</div>
+      <div class="score-sub">${pct}점 · ${msg}</div>
+      <div class="result-list">
+        ${qs.map((q,i) => {
+          const ok = as[i] === q.answer;
+          return `<div class="result-item ${ok?'ok':'no'}">
+            <span class="result-icon">${ok?'✅':'❌'}</span>
+            <span class="q-text">${q.expr} = <strong>${q.answer}</strong></span>
+            <span class="your-ans" style="color:${ok?'#3dbb6e':'#f06060'}">내 답: ${as[i]===undefined?'미응답':as[i]}</span>
+          </div>`;
+        }).join('')}
+      </div>
+      <div class="btn-row">
+        <button class="action-btn btn-green" id="retry-btn">🔄 다시 풀기</button>
+        <button class="action-btn btn-blue" id="home-btn2">🏠 처음으로</button>
+      </div>
+    </div>`;
+}
+
+function goHome() {
+  if (confirm('처음 화면으로 돌아가면 현재 풀이가 사라져요. 계속할까요?')) {
+    state.screen = 'settings';
+    render();
+  }
+}
+
+function attachEvents() {
+  document.querySelectorAll('[data-dtype]').forEach(btn => {
+    btn.onclick = () => {
+      const d = +btn.dataset.dtype;
+      const idx = state.settings.digits.indexOf(d);
+      if (idx >= 0 && state.settings.digits.length > 1) state.settings.digits.splice(idx, 1);
+      else if (idx < 0) state.settings.digits.push(d);
+      render();
+    };
+  });
+  document.querySelectorAll('[data-optype]').forEach(btn => {
+    btn.onclick = () => {
+      const op = btn.dataset.optype;
+      const idx = state.settings.ops.indexOf(op);
+      if (idx >= 0 && state.settings.ops.length > 1) state.settings.ops.splice(idx, 1);
+      else if (idx < 0) state.settings.ops.push(op);
+      render();
+    };
+  });
+  document.querySelectorAll('[data-count]').forEach(btn => {
+    btn.onclick = () => { state.settings.count = +btn.dataset.count; render(); };
+  });
+
+  const startBtn = document.getElementById('start-btn');
+  if (startBtn) startBtn.onclick = () => {
+    state.questions = generateQuestions();
+    state.answers = new Array(state.settings.count).fill(undefined);
+    state.current = 0;
+    state.screen = 'quiz';
+    render();
+  };
+
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.onclick = () => {
+      state.answers[state.current] = +btn.dataset.choice;
+      render();
+    };
+  });
+
+  const prevBtn = document.getElementById('prev-btn');
+  if (prevBtn) prevBtn.onclick = () => { state.current--; render(); };
+  const nextBtn = document.getElementById('next-btn');
+  if (nextBtn) nextBtn.onclick = () => { state.current++; render(); };
+  const finishBtn = document.getElementById('finish-btn');
+  if (finishBtn) finishBtn.onclick = () => { state.screen = 'result'; render(); };
+
+  const homeBtn = document.getElementById('home-btn');
+  if (homeBtn) homeBtn.onclick = goHome;
+  const homeBtn2 = document.getElementById('home-btn2');
+  if (homeBtn2) homeBtn2.onclick = () => { state.screen = 'settings'; render(); };
+
+  const retryBtn = document.getElementById('retry-btn');
+  if (retryBtn) retryBtn.onclick = () => {
+    state.questions = generateQuestions();
+    state.answers = new Array(state.settings.count).fill(undefined);
+    state.current = 0;
+    state.screen = 'quiz';
+    render();
+  };
+}
+
+render();
+</script>
